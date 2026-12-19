@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工具 05｜漢字部件與偏誤提醒生成器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: #f5f7fb;
+      color: #1f2937;
+      padding: 28px 16px 60px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .back {
+      display: inline-block;
+      margin-bottom: 14px;
+      color: #2563eb;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .back:hover { text-decoration: underline; }
+    .panel {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #0f172a; }
+    p.desc { margin: 0 0 22px; color: #6b7280; font-size: 14.5px; line-height: 1.6; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+      font-family: inherit;
+      background: #fff;
+      color: #111827;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    .output-box textarea {
+      min-height: 215px;
+      background: #f8fafc;
+      margin-top: 8px;
+    }
+    .btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #1f2937; }
+    .status { font-size: 13px; color: #059669; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="./index.html">← 回工具箱首頁</a>
+    <div class="panel">
+      <h1>工具 05：漢字部件與偏誤提醒生成器</h1>
+      <p class="desc">整理漢字部件拆解、易混淆字與常見書寫偏誤，一鍵生成課堂提醒提示詞。</p>
+
+      <div class="grid">
+        <div>
+          <label for="level">學習等級</label>
+          <select id="level">
+            <option value="零起點 / 初級（A1）">零起點 / 初級（A1）</option>
+            <option value="初級（A2）">初級（A2）</option>
+            <option value="中級（B1）">中級（B1）</option>
+          </select>
+        </div>
+        <div>
+          <label for="focusType">提醒重點</label>
+          <select id="focusType">
+            <option value="部件拆解 + 易混淆字對照">部件拆解 + 易混淆字對照</option>
+            <option value="筆畫與結構細節提醒">筆畫與結構細節提醒</option>
+            <option value="同音字／形近字辨析">同音字／形近字辨析</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label for="chars">目標漢字（可用逗號、空白或換行分隔）</label>
+        <textarea id="chars" placeholder="例如：睡、喝、吃、看、買、賣"></textarea>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label for="notes">已知偏誤或補充要求</label>
+        <textarea id="notes" placeholder="例如：提醒學生「睡」裡面是「目」（5 畫），不是「日」"></textarea>
+      </div>
+
+      <div class="btns">
+        <button class="btn-primary" type="button" id="genBtn">生成提示詞</button>
+        <button class="btn-secondary" type="button" id="copyBtn">複製提示詞</button>
+      </div>
+      <div class="status" id="status"></div>
+
+      <div class="output-box">
+        <label for="output">產出提示詞</label>
+        <textarea id="output" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const genBtn = document.getElementById("genBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const statusEl = document.getElementById("status");
+    const outputEl = document.getElementById("output");
+
+    function buildPrompt() {
+      const level = document.getElementById("level").value;
+      const focusType = document.getElementById("focusType").value;
+      const rawChars = document.getElementById("chars").value.trim();
+      const chars = rawChars
+        ? rawChars.split(/[\n,，、\s]+/).filter(Boolean).join("、")
+        : "（請填入漢字）";
+      const notes = document.getElementById("notes").value.trim() || "請特別留意形近部件替換與書寫順序";
+
+      return [
+        "你是一位重視漢字結構與偏誤分析的對外華語老師，請幫我整理一份課堂漢字提醒卡。",
+        `【程度定位】${level}`,
+        `【提醒重點】${focusType}`,
+        `【目標漢字】${chars}`,
+        `【補充提醒】${notes}`,
+        "【輸出要求】",
+        "1. 逐字列出主要部件與結構配置，並核對筆畫與部件名稱是否正確（避免誤寫成相似部件）。",
+        "2. 指出 1～2 個最容易寫錯或混淆的字形，用簡短對照說明差異。",
+        "3. 給一句好記的聯想口訣或課堂快速辨字小遊戲。"
+      ].join("\n");
+    }
+
+    genBtn.addEventListener("click", () => {
+      outputEl.value = buildPrompt();
+      statusEl.textContent = "已生成提示詞。";
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!outputEl.value) outputEl.value = buildPrompt();
+      try {
+        await navigator.clipboard.writeText(outputEl.value);
+        statusEl.textContent = "已複製到剪貼簿。";
+      } catch {
+        outputEl.select();
+        document.execCommand("copy");
+        statusEl.textContent = "已選取／複製提示詞。";
+      }
+    });
+
+    outputEl.value = buildPrompt();
+  </script>
+</body>
+</html>
