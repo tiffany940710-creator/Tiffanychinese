@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語教師 AI 備課工具箱</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: #f5f7fb;
+      color: #1f2937;
+      padding: 36px 18px 64px;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 32px; }
+    h1 { margin: 0 0 10px; font-size: 30px; color: #0f172a; }
+    p.lead { margin: 0 auto; max-width: 640px; color: #4b5563; line-height: 1.7; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .title { margin: 0 0 6px; font-size: 18px; color: #111827; }
+    .desc { margin: 0; font-size: 14px; color: #6b7280; line-height: 1.55; }
+    .link { color: #2563eb; font-weight: 700; text-decoration: none; font-size: 14px; }
+    .link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>華語教師 AI 備課工具箱</h1>
+      <p class="lead">專為對外華語教學設計的輕量化備課輔助系統，快速生成教學提示詞、工作單與互動練習卡。</p>
+    </header>
+    <main class="grid" id="list"></main>
+  </div>
+  <script>
+    const tools = [
+      ["01", "生詞簡報提示詞生成器", "vocab-prompt.html", "輸入目標生詞、學習等級與教材範圍，一鍵生成投影片提示詞。"],
+      ["02", "語法點簡報提示詞生成器", "grammar-prompt.html", "設定語法結構、教學重點與常見偏誤，產出語法簡報設計提示詞。"],
+      ["03", "情境圖與閃卡提示詞生成器", "visual-prompt.html", "生成課堂情境插圖與單字閃卡提示詞。"],
+      ["04", "課堂隨堂小測驗生成器", "quiz-generator.html", "依課本範圍與程度快速出選擇、填空或配對題。"],
+      ["05", "漢字部件與偏誤提醒生成器", "hanzi-tips.html", "整理部件拆解、易混淆字與學生常見書寫偏誤。"],
+      ["06", "情境對話腳本生成器", "dialogue-builder.html", "建立貼近真實生活的師生或日常對話腳本。"],
+      ["07", "文化背景補充卡生成器", "cultural-notes.html", "產出簡短清楚的文化脈絡補充卡，避免超綱。"],
+      ["08", "課堂教案流程生成器", "lesson-plan.html", "串聯暖身、講解、練習與收尾的時間分配與活動。"]
+    ];
+    document.getElementById("list").innerHTML = tools.map(([no, name, file, desc]) => `
+      <article class="card">
+        <div>
+          <span class="tag">工具 ${no}</span>
+          <h2 class="title">${name}</h2>
+          <p class="desc">${desc}</p>
+        </div>
+        <a class="link" href="./${file}">開啟工具 →</a>
+      </article>
+    `).join("");
+  </script>
+</body>
+</html>
