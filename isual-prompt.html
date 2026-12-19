@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工具 03｜情境圖與閃卡提示詞生成器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: #f5f7fb;
+      color: #1f2937;
+      padding: 28px 16px 60px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .back {
+      display: inline-block;
+      margin-bottom: 14px;
+      color: #2563eb;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .back:hover { text-decoration: underline; }
+    .panel {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #0f172a; }
+    p.desc { margin: 0 0 22px; color: #6b7280; font-size: 14.5px; line-height: 1.6; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+      font-family: inherit;
+      background: #fff;
+      color: #111827;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    .output-box textarea {
+      min-height: 215px;
+      background: #f8fafc;
+      margin-top: 8px;
+    }
+    .btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #1f2937; }
+    .status { font-size: 13px; color: #059669; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="./index.html">← 回工具箱首頁</a>
+    <div class="panel">
+      <h1>工具 03：情境圖與閃卡提示詞生成器</h1>
+      <p class="desc">輸入詞彙或課堂場景、畫風與版面需求，一鍵生成適合做華語閃卡與情境插圖的 AI 提示詞。</p>
+
+      <div class="grid">
+        <div>
+          <label for="mode">素材類型</label>
+          <select id="mode">
+            <option value="單字閃卡（白底／乾淨主體）">單字閃卡（白底／乾淨主體）</option>
+            <option value="課堂情境插圖（人物互動）">課堂情境插圖（人物互動）</option>
+            <option value="看圖猜詞／對比卡">看圖猜詞／對比卡</option>
+          </select>
+        </div>
+        <div>
+          <label for="style">視覺風格</label>
+          <select id="style">
+            <option value="柔和扁平插畫（Flat Illustration）">柔和扁平插畫（Flat Illustration）</option>
+            <option value="日系／台系溫馨繪本風">日系／台系溫馨繪本風</option>
+            <option value="簡約線稿著色風">簡約線稿著色風</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="level">學習等級</label>
+          <select id="level">
+            <option value="零起點 / 初級（A1）">零起點 / 初級（A1）</option>
+            <option value="初級（A2）">初級（A2）</option>
+            <option value="中級（B1）">中級（B1）</option>
+          </select>
+        </div>
+        <div>
+          <label for="ratio">畫面比例</label>
+          <select id="ratio">
+            <option value="1:1（適合閃卡）">1:1（適合閃卡）</option>
+            <option value="16:9（適合簡報背景）">16:9（適合簡報背景）</option>
+            <option value="4:3（適合講義配圖）">4:3（適合講義配圖）</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label for="items">目標詞彙或場景描述</label>
+        <textarea id="items" placeholder="例如：點餐、飲料店、下雨、遲到、搭捷運"></textarea>
+      </div>
+
+      <div class="btns">
+        <button class="btn-primary" type="button" id="genBtn">生成提示詞</button>
+        <button class="btn-secondary" type="button" id="copyBtn">複製提示詞</button>
+      </div>
+      <div class="status" id="status"></div>
+
+      <div class="output-box">
+        <label for="output">產出提示詞</label>
+        <textarea id="output" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const genBtn = document.getElementById("genBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const statusEl = document.getElementById("status");
+    const outputEl = document.getElementById("output");
+
+    function buildPrompt() {
+      const mode = document.getElementById("mode").value;
+      const style = document.getElementById("style").value;
+      const level = document.getElementById("level").value;
+      const ratio = document.getElementById("ratio").value;
+      const rawItems = document.getElementById("items").value.trim();
+      const items = rawItems
+        ? rawItems.split(/[\n,，、\s]+/).filter(Boolean).join("、")
+        : "（請填入詞彙或場景）";
+
+      return [
+        "你是一位擅長為語言教學製作視覺素材的插畫與提示詞設計師，請為以下華語內容生成生圖提示詞（提供中英雙語或英文主提示詞皆可）。",
+        `【素材類型】${mode}`,
+        `【視覺風格】${style}`,
+        `【學習等級】${level}`,
+        `【畫面比例】${ratio}`,
+        `【目標內容】${items}`,
+        "【輸出要求】",
+        "1. 每個項目各給 1 組清楚的生圖提示詞，主體明確、避免雜亂背景與干擾細節。",
+        "2. 除非特別需要，否則不要在圖片裡放容易拼錯的文字或浮水印，留白方便之後在 Canva／簡報加字。",
+        "3. 附上簡短的課堂使用建議（例如先看圖猜詞、搭配造句）。"
+      ].join("\n");
+    }
+
+    genBtn.addEventListener("click", () => {
+      outputEl.value = buildPrompt();
+      statusEl.textContent = "已生成提示詞。";
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!outputEl.value) outputEl.value = buildPrompt();
+      try {
+        await navigator.clipboard.writeText(outputEl.value);
+        statusEl.textContent = "已複製到剪貼簿。";
+      } catch {
+        outputEl.select();
+        document.execCommand("copy");
+        statusEl.textContent = "已選取／複製提示詞。";
+      }
+    });
+
+    outputEl.value = buildPrompt();
+  </script>
+</body>
+</html>
